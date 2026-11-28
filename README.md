@@ -146,6 +146,10 @@ miniOS/
 - `sleep` 用 `this_thread::sleep_for(1s)`，测试自动化会很难受
 - 磁盘 1 MB 上限是常量 `DISK_SIZE`，改它要重编
 
+## AI 生成说明
+
+本项目的部分文档与页面内容由 AI 辅助生成。
+
 ## License
 
 未定。用之前先问作者。

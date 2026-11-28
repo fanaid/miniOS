@@ -145,6 +145,10 @@ miniOS/
 - `sleep` is implemented with `this_thread::sleep_for(1s)`, which makes automated testing painful
 - The 1 MB disk cap is the constant `DISK_SIZE`; changing it requires a rebuild
 
+## AI disclosure
+
+Parts of this project's documentation and page content were generated with AI assistance.
+
 ## License
 
 Undecided. Ask the author before using it.
