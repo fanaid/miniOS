@@ -1,5 +1,7 @@
 # miniOS
 
+**中文** | [English](README_EN.md)
+
 一个跑在终端里的「操作系统模拟器」：从 miniBIOS 自检开始，到一个能创建进程、调度时间片、管理内存、读写真实磁盘镜像的内核，再到 5 条可读的崩溃错误码。
 
 不是玩具级 demo，也不是真操作系统——是一台**可以开机、可以崩、崩了会告诉你为什么**的机器。
@@ -130,7 +132,8 @@ miniOS/
 │   └── fd-silicon.html # 同人宣传页（虚构公司 F.D.Silicon）
 ├── .gitattributes
 ├── .gitignore
-└── README.md
+├── README.md           # 中文说明
+└── README_EN.md        # English readme
 ```
 
 `docs/fd-silicon.html` 是围绕这个项目写的世界观页面，纯静态、无外部依赖，直接双击就能看。
