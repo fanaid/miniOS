@@ -34,7 +34,9 @@ MiniOS>
 
 ## 直接下载运行
 
-不想自己编译：到 [Releases](https://github.com/fanaid/miniOS/releases/latest) 下载 `miniOS.exe`，双击或在终端运行即可。
+不想自己编译：到 [Releases](https://github.com/fanaid/miniOS/releases/tag/dev0.6) 下载 `miniOS.exe`，双击或在终端运行即可。
+
+> 该版本标记为 **pre-release**，对应 `dev0.6` 开发中版本，不是稳定发布。
 
 它是**静态链接**的单文件，不依赖 `libstdc++-6.dll`、`libgcc_s_seh-1.dll`、`libwinpthread-1.dll`——不会再出现「缺少 xxx.dll」的报错。
 

@@ -34,7 +34,9 @@ MiniOS>
 
 ## Download and run
 
-Don't want to build it? Grab `miniOS.exe` from [Releases](https://github.com/fanaid/miniOS/releases/latest) and double-click it.
+Don't want to build it? Grab `miniOS.exe` from [Releases](https://github.com/fanaid/miniOS/releases/tag/dev0.6) and double-click it.
+
+> This build is marked as a **pre-release**; it corresponds to the `dev0.6` development version, not a stable release.
 
 It is a **statically linked** single file with no dependency on `libstdc++-6.dll`, `libgcc_s_seh-1.dll` or `libwinpthread-1.dll` — so you will not hit any "missing xxx.dll" error.
 
