@@ -32,6 +32,15 @@ MiniOS>
 - **Bilingual UI**: `lang` switches between Chinese and English; both help texts are complete
 - **Every failure is readable**: 5 error codes, each with reason / solution / ps
 
+## Download and run
+
+Don't want to build it? Grab `miniOS.exe` from [Releases](https://github.com/fanaid/miniOS/releases/latest) and double-click it.
+
+It is a **statically linked** single file with no dependency on `libstdc++-6.dll`, `libgcc_s_seh-1.dll` or `libwinpthread-1.dll` — so you will not hit any "missing xxx.dll" error.
+
+- Requirements: Windows 10 / 11 x64 (uses the system-provided UCRT)
+- The first run creates `miniOS.txt` on your desktop (the disk image); delete it to reset
+
 ## Build
 
 The source uses `<bits/stdc++.h>`, `<filesystem>` and `<thread>`, so it needs **MinGW-w64 (GCC 9+) or Dev-C++**. MSVC is not supported.
@@ -39,6 +48,14 @@ The source uses `<bits/stdc++.h>`, `<filesystem>` and `<thread>`, so it needs **
 ```bash
 g++ -std=c++17 -O2 miniOS.cpp -o miniOS.exe
 ```
+
+For a **dependency-free single file** (recommended for distribution):
+
+```bash
+g++ -std=c++17 -O2 -static -static-libgcc -static-libstdc++ miniOS.cpp -o miniOS.exe
+```
+
+The resulting exe only needs `KERNEL32.dll` plus the system UCRT, so it can be handed to anyone to run.
 
 > The source file is **GBK**-encoded. If the editor shows garbled Chinese, switch its encoding to GBK / 936.
 > `.gitattributes` in this repo sets `working-tree-encoding=GBK`, so GitHub renders the Chinese correctly and the local file stays untranscoded.

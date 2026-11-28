@@ -32,6 +32,15 @@ MiniOS>
 - **中英双语**：`lang` 切换，帮助文本两套都写全了
 - **异常全部可读**：5 条错误码，每条都有 reason / solution / ps
 
+## 直接下载运行
+
+不想自己编译：到 [Releases](https://github.com/fanaid/miniOS/releases/latest) 下载 `miniOS.exe`，双击或在终端运行即可。
+
+它是**静态链接**的单文件，不依赖 `libstdc++-6.dll`、`libgcc_s_seh-1.dll`、`libwinpthread-1.dll`——不会再出现「缺少 xxx.dll」的报错。
+
+- 系统要求：Windows 10 / 11 x64（用到系统自带的 UCRT）
+- 首次运行会在桌面生成 `miniOS.txt`（磁盘镜像），删掉即可重置
+
 ## 编译
 
 源码用了 `<bits/stdc++.h>`、`<filesystem>`、`<thread>`，需要 **MinGW-w64（GCC 9+）或 Dev-C++**，不支持 MSVC。
@@ -39,6 +48,14 @@ MiniOS>
 ```bash
 g++ -std=c++17 -O2 miniOS.cpp -o miniOS.exe
 ```
+
+想要**免运行库的单文件**（发布用，推荐）：
+
+```bash
+g++ -std=c++17 -O2 -static -static-libgcc -static-libstdc++ miniOS.cpp -o miniOS.exe
+```
+
+这样编出来的 exe 只依赖 `KERNEL32.dll` 和系统自带的 UCRT，可以单独发给别人运行。
 
 > 源码是 **GBK** 编码。编辑器里如果中文乱码，把编码切到 GBK / 936 即可。
 > 仓库里 `.gitattributes` 做了 `working-tree-encoding=GBK`，所以 GitHub 网页显示正常、本地文件也不用转码。
