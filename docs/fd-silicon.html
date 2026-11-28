@@ -1,0 +1,568 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F.D.Silicon — 平台与固件</title>
+<meta name="description" content="F.D.Silicon：自研 CPU（moto&lt;R&gt;）、存储控制器（FDisk theone&lt;R&gt;）与固件（miniBIOS）的垂直整合平台公司。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b0f10'/><rect x='9' y='9' width='14' height='14' rx='3' fill='none' stroke='%23ffb000' stroke-width='2.5'/></svg>">
+<style>
+:root{
+  --bg:#080b0c;
+  --bg2:#0d1214;
+  --panel:#0f1517;
+  --line:rgba(255,255,255,.09);
+  --line2:rgba(255,255,255,.16);
+  --fg:#e8eef0;
+  --muted:#8d9ba1;
+  --dim:#66757b;
+  --amber:#ffb000;
+  --amber-dim:rgba(255,176,0,.14);
+  --green:#5fe3a1;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Mono","Consolas","Liberation Mono",Menlo,monospace;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:var(--sans);font-size:16px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(900px 500px at 78% -8%, rgba(255,176,0,.10), transparent 60%),
+    radial-gradient(700px 500px at 5% 8%, rgba(95,227,161,.055), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.016) 0 1px, transparent 1px 3px);
+  background-attachment:fixed;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-variant-ligatures:none;letter-spacing:.01em}
+
+/* ---------- nav ---------- */
+header.nav{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(8,11,12,.78);border-bottom:1px solid var(--line);
+}
+.nav-in{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:14px}
+.brand svg{width:26px;height:26px;color:var(--amber)}
+.brand b{font-weight:700}
+.brand span{color:var(--dim);font-weight:500;letter-spacing:.22em;font-size:11px}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav-links a{transition:color .18s}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--amber)}
+.nav-cta{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;
+  border:1px solid var(--line2);padding:7px 14px;border-radius:6px;color:var(--fg);
+  transition:.18s;
+}
+.nav-cta:hover{background:var(--amber-dim);border-color:var(--amber);color:var(--amber)}
+@media(max-width:820px){.nav-links{display:none}.nav-cta{margin-left:auto}}
+
+/* ---------- hero ---------- */
+.hero{padding:76px 0 40px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:56px;align-items:center}
+@media(max-width:940px){.hero{grid-template-columns:minmax(0,1fr);gap:38px;padding-top:52px}}
+.eyebrow{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;color:var(--amber);
+  display:flex;align-items:center;gap:10px;margin-bottom:22px;text-transform:uppercase;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--amber);opacity:.7}
+h1{
+  font-size:clamp(28px,3.45vw,45px);line-height:1.26;margin:0 0 22px;
+  letter-spacing:-.015em;font-weight:700;text-wrap:balance;
+}
+h1 em{font-style:normal;color:var(--amber)}
+.lede{color:var(--muted);font-size:16.5px;margin:0 0 30px;max-width:52ch}
+.lede b{color:var(--fg);font-weight:600}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:12px 22px;border-radius:7px;font-size:14.5px;font-weight:600;
+  border:1px solid transparent;transition:.18s;
+}
+.btn-primary{background:var(--amber);color:#12100a}
+.btn-primary:hover{background:#ffc233;transform:translateY(-1px)}
+.btn-ghost{border-color:var(--line2);color:var(--fg)}
+.btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+
+/* ---------- terminal ---------- */
+.term{
+  border:1px solid var(--line2);border-radius:10px;overflow:hidden;min-width:0;
+  background:linear-gradient(180deg,#0e1416,#0a0f10);
+  box-shadow:0 26px 70px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.term-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);
+  font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.06em;
+}
+.dot{width:9px;height:9px;border-radius:50%;background:#2a3438}
+.dot.a{background:#ff5f57}.dot.b{background:#febc2e}.dot.c{background:#28c840}
+.term-bar .sp{flex:1}
+.term-bar button{
+  background:none;border:1px solid var(--line);color:var(--muted);border-radius:5px;
+  font-family:var(--mono);font-size:11px;padding:3px 9px;cursor:pointer;transition:.15s;
+}
+.term-bar button:hover{color:var(--amber);border-color:var(--amber)}
+.term-body{
+  padding:18px 18px 22px;font-family:var(--mono);font-size:13px;line-height:1.95;
+  min-height:298px;overflow-x:auto;min-width:0;
+}
+.term-line{white-space:pre;color:var(--muted)}
+.term-line.ok{color:var(--green)}
+.term-line.warn{color:var(--amber)}
+.term-line.dim{color:var(--dim)}
+.term-line .warn{color:var(--amber)}
+.term-line strong{color:var(--fg);font-weight:600}
+.caret{display:inline-block;width:8px;height:15px;background:var(--amber);vertical-align:-2px;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.caret{animation:none}}
+
+/* ---------- stat strip ---------- */
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:52px;
+}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--bg);padding:26px 24px}
+.stat .n{font-family:var(--mono);font-size:26px;color:var(--amber);line-height:1.1}
+.stat .n small{font-size:13px;color:var(--muted);margin-left:3px}
+.stat .k{font-size:13px;color:var(--muted);margin-top:7px}
+
+/* ---------- section ---------- */
+section{padding:88px 0;scroll-margin-top:84px}
+.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.18em;opacity:.9}
+h2{font-size:clamp(23px,2.6vw,31px);margin:0;letter-spacing:-.01em;font-weight:700}
+.sec-sub{color:var(--muted);margin:0 0 44px;max-width:66ch;font-size:15.5px}
+
+/* ---------- products ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{
+  border:1px solid var(--line);border-radius:10px;padding:28px;background:var(--panel);
+  position:relative;transition:.2s;overflow:hidden;
+}
+.card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(140deg,rgba(255,176,0,.06),transparent 42%);
+  opacity:0;transition:.25s;
+}
+.card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.card:hover::after{opacity:1}
+.card.wide{grid-column:1 / -1}
+.card-top{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.icon{
+  width:38px;height:38px;border-radius:8px;border:1px solid var(--line2);
+  display:grid;place-items:center;color:var(--amber);flex:none;background:rgba(255,176,0,.05);
+}
+.icon svg{width:19px;height:19px}
+.pname{font-family:var(--mono);font-size:16px;letter-spacing:.01em}
+.pname .suf{color:var(--amber)}
+.ptype{font-size:12px;color:var(--dim);font-family:var(--mono);letter-spacing:.08em}
+.card p{color:var(--muted);font-size:14.5px;margin:0 0 20px}
+.spec{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.spec div{display:flex;justify-content:space-between;gap:16px;background:var(--panel);padding:9px 13px;font-size:13px}
+.spec dt{color:var(--dim)}
+.spec dd{margin:0;font-family:var(--mono);color:var(--fg);text-align:right}
+
+/* ---------- architecture ---------- */
+.arch{border:1px solid var(--line);border-radius:10px;padding:34px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:44px;align-items:center}
+@media(max-width:900px){.arch{grid-template-columns:minmax(0,1fr);gap:28px}}
+.layer{
+  display:flex;align-items:center;gap:16px;padding:15px 18px;border-radius:8px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.015);margin-bottom:10px;
+}
+.layer:last-child{margin-bottom:0}
+.layer .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);width:52px;flex:none}
+.layer .t{font-weight:600;font-size:15px}
+.layer .d{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.layer.trust{border-color:rgba(255,176,0,.45);background:linear-gradient(90deg,rgba(255,176,0,.09),transparent)}
+.layer.trust .tag,.layer.trust .d{color:var(--amber)}
+.arch-note{font-family:var(--mono);font-size:13px;line-height:1.85;color:var(--muted);border-left:2px solid var(--amber);padding-left:18px}
+.arch-note b{color:var(--fg)}
+
+/* ---------- errors ---------- */
+details{
+  border:1px solid var(--line);border-radius:9px;background:var(--panel);
+  margin-bottom:10px;overflow:hidden;transition:border-color .18s;
+}
+details[open]{border-color:rgba(255,176,0,.4)}
+summary{
+  list-style:none;cursor:pointer;padding:17px 20px;display:flex;align-items:center;gap:16px;
+  font-size:15px;
+}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+summary .code{
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--amber);
+  border:1px solid rgba(255,176,0,.35);border-radius:5px;padding:2px 8px;flex:none;
+  background:rgba(255,176,0,.07);
+}
+summary .t{font-weight:600}
+summary .chev{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:15px;transition:transform .2s}
+details[open] summary .chev{transform:rotate(45deg);color:var(--amber)}
+.summary-hint{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em}
+.err-body{padding:0 20px 20px;display:grid;gap:11px}
+.err-row{display:grid;grid-template-columns:74px minmax(0,1fr);gap:16px;align-items:start}
+.err-row .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);padding-top:3px}
+.err-row .val{font-family:var(--mono);font-size:13.5px;color:var(--fg);line-height:1.7}
+.err-row .zh{display:block;font-family:var(--sans);font-size:13px;color:var(--muted);margin-top:2px}
+.err-row.ps .val{color:var(--amber)}
+
+/* ---------- principles ---------- */
+.prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:840px){.prin{grid-template-columns:minmax(0,1fr)}}
+.pr{border-top:1px solid var(--line2);padding-top:20px}
+.pr .no{font-family:var(--mono);font-size:12px;color:var(--amber);letter-spacing:.14em}
+.pr h3{font-size:17px;margin:12px 0 9px;font-weight:600}
+.pr p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:74px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+.tl li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:32px;padding:13px 0;position:relative}
+.tl .y{font-family:var(--mono);font-size:13px;color:var(--amber);text-align:right;padding-right:6px}
+.tl .y::after{content:"";position:absolute;left:70px;top:20px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--amber)}
+.tl .ev{color:var(--muted);font-size:14.5px;padding-left:14px}
+.tl .ev b{color:var(--fg);display:block;font-weight:600;font-size:15px}
+
+/* ---------- contact / footer ---------- */
+.contact{
+  border:1px solid var(--line);border-radius:10px;padding:40px;background:
+    radial-gradient(600px 200px at 90% 0%, rgba(255,176,0,.08), transparent 70%), var(--panel);
+  display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:center;
+}
+.contact h2{margin-bottom:8px}
+.contact>*{min-width:0}
+.contact p{margin:0;color:var(--muted);font-size:14.5px}
+.mail{font-family:var(--mono);font-size:15px;color:var(--amber);border-bottom:1px dashed rgba(255,176,0,.45);padding-bottom:2px}
+footer{border-top:1px solid var(--line);margin-top:88px;padding:34px 0 46px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--dim)}
+.foot .l{display:flex;align-items:center;gap:11px}
+.foot svg{width:20px;height:20px;color:var(--amber);opacity:.8}
+.foot .mono{font-size:12px;letter-spacing:.04em}
+.note{margin-top:16px;font-size:11.5px;color:#4d5a60;letter-spacing:.02em}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+@media print{.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="7" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 14h4M3 20h4M3 26h4M33 14h4M33 20h4M33 26h4M14 3v4M20 3v4M26 3v4M14 33v4M20 33v4M26 33v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <b>F.D.SILICON</b><span>PLATFORM</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#products">产品</a>
+      <a href="#arch">架构</a>
+      <a href="#errors">错误码</a>
+      <a href="#about">关于</a>
+    </nav>
+    <a class="nav-cta" href="#support">联系支持</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero" style="padding-bottom:0">
+      <div>
+        <div class="eyebrow">Vertical Platform · 平台与固件</div>
+        <h1>让机器能启动，<br>让启动之后的<em>每一步都算数</em>。</h1>
+        <p class="lede">
+          我们自研 CPU（<b>moto&lt;R&gt;</b>）、自研存储控制器（<b>FDisk theone&lt;R&gt;</b>）、
+          自研固件（<b>miniBIOS</b>）。F.D.Silicon 不卖零件——
+          我们交付一台“开机第一屏就归你管”的机器。
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#products">查看产品线 →</a>
+          <a class="btn btn-ghost" href="#errors">错误码手册</a>
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-bar">
+          <i class="dot a"></i><i class="dot b"></i><i class="dot c"></i>
+          <span style="margin-left:8px">miniBIOS — dev0.6</span>
+          <span class="sp"></span>
+          <button id="replay" type="button">重放自检</button>
+        </div>
+        <div class="term-body" id="term" aria-live="polite" aria-label="开机自检日志"></div>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><div class="n">3<small>层</small></div><div class="k">自研：硅 · 固件 · 参考系统</div></div>
+      <div class="stat"><div class="n">10<small>ms</small></div><div class="k">时钟节拍 1 tick</div></div>
+      <div class="stat"><div class="n">5<small>类</small></div><div class="k">故障全部可读，无“未知错误”</div></div>
+      <div class="stat"><div class="n">0<small>次</small></div><div class="k">静默失败（我们不打广告，也不藏错误）</div></div>
+    </div>
+  </div>
+
+  <!-- 产品 -->
+  <div class="wrap">
+    <section id="products">
+      <div class="sec-head rv"><span class="sec-num">01 / PRODUCTS</span><h2>产品线</h2></div>
+      <p class="sec-sub rv">三条产品线共用一个命名体系：<span class="mono">&lt;R&gt;</span> 代表 Reference —— 同一个平台，用版本来参数化。</p>
+
+      <div class="grid">
+        <article class="card rv">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+            <div><div class="pname">moto<span class="suf">&lt;R&gt;</span> 1A</div><div class="ptype">SILICON · SoC</div></div>
+          </div>
+          <p>一颗把“可信启动”做进硅里的处理器。上电后执行的第一条指令来自掩膜 ROM，而不是来自磁盘——所以它无法被改写。</p>
+          <dl class="spec">
+            <div><dt>架构</dt><dd>FDS-64 / 4 核</dd></div>
+            <div><dt>缓存</dt><dd>2 MB 统一</dd></div>
+            <div><dt>功耗</dt><dd>4 W TDP</dd></div>
+            <div><dt>总线</dt><dd>LPDDR5 · PCIe 4.0</dd></div>
+          </dl>
+        </article>
+
+        <article class="card rv">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="6" rx="2"/><rect x="3" y="13" width="18" height="6" rx="2"/><path d="M7 8h.01M7 16h.01"/></svg></div>
+            <div><div class="pname">FDisk theone<span class="suf">&lt;R&gt;</span> 1A</div><div class="ptype">STORAGE · Controller + Media</div></div>
+          </div>
+          <p>我们的盘只做一件事：让“写进去”和“写回来”是同一件事。每一次写入都落到介质上，没有写缓存窗口，也没有掉电丢数据。</p>
+          <dl class="spec">
+            <div><dt>参考容量</dt><dd>1 MB（平台标配）</dd></div>
+            <div><dt>接口</dt><dd>SATA · NVMe</dd></div>
+            <div><dt>校验</dt><dd>每块 CRC32</dd></div>
+            <div><dt>策略</dt><dd>变更即落盘</dd></div>
+          </dl>
+        </article>
+
+        <article class="card rv">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></div>
+            <div><div class="pname">miniBIOS</div><div class="ptype">FIRMWARE · dev0.6</div></div>
+          </div>
+          <p>系统的最后一道防线。它不修 bug——它负责在 bug 之后还能把你救回来。掩膜烧写，只读，病毒不感染。</p>
+          <dl class="spec">
+            <div><dt>体积</dt><dd>32 KB</dd></div>
+            <div><dt>冷启动</dt><dd>&lt; 800 ms</dd></div>
+            <div><dt>更新方式</dt><dd>掩膜 ROM · 不可写</dd></div>
+            <div><dt>兼容</dt><dd>任意可引导 OS</dd></div>
+          </dl>
+        </article>
+
+        <article class="card rv">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M6 9l2.5 2L6 13M11 13h5"/></svg></div>
+            <div><div class="pname">miniOS</div><div class="ptype">REFERENCE OS · dev0.6</div></div>
+          </div>
+          <p>平台自带的参考实现：一个 1822 行的教学级操作系统，进程调度、内存块合并、目录树、沙箱一应俱全。它的存在只为证明一件事——这块平台能被第三方系统跑起来。</p>
+          <dl class="spec">
+            <div><dt>调度</dt><dd>时间片轮转 · slice=3</dd></div>
+            <div><dt>内存</dt><dd>首次适配 + 相邻合并</dd></div>
+            <div><dt>文件系统</dt><dd>目录树 · 真实文件落盘</dd></div>
+            <div><dt>沙箱</dt><dd>lab 独立内存与磁盘</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- 架构 -->
+    <section id="arch">
+      <div class="sec-head rv"><span class="sec-num">02 / ARCHITECTURE</span><h2>三层栈，一个信任根</h2></div>
+      <p class="sec-sub rv">大多数人把 CPU、固件、系统分给三家供应商，然后花 80% 的时间互相举证。我们把这三层放在同一张原理图上。</p>
+
+      <div class="arch rv">
+        <div>
+          <div class="layer"><span class="tag">L3</span><div><div class="t">OS 层 · miniOS / 第三方系统</div><div class="d">可被替换，可被攻破，可被重装</div></div></div>
+          <div class="layer"><span class="tag">L2</span><div><div class="t">固件层 · miniBIOS</div><div class="d">只读掩膜 · 负责“找到并启动”</div></div></div>
+          <div class="layer trust"><span class="tag">L1</span><div><div class="t">硅层 · moto&lt;R&gt; + theone&lt;R&gt;</div><div class="d">信任根 · 上电第一条指令在这里</div></div></div>
+          <div class="arch-note" style="margin-top:22px">
+            病毒可以拿下内核，<b>但拿不下 BIOS</b>。<br>
+            这不是一句比喻，这是我们卖的东西。
+          </div>
+        </div>
+        <div class="arch-note" style="border-color:var(--line2);color:var(--dim);font-size:12.5px">
+          典型崩溃 = 三层之间的信息断点<br>
+          <br>
+          <span style="color:var(--green)">正常路径</span><br>
+          上电 → 自检 → 找到盘 → 读内存 → 启动 OS<br>
+          <br>
+          <span style="color:var(--amber)">失败路径（可读）</span><br>
+          Error 0 … 4，每条都有 reason / solution / ps<br>
+          <br>
+          我们不用“未知错误”这四个字。
+        </div>
+      </div>
+    </section>
+
+    <!-- 错误码 -->
+    <section id="errors">
+      <div class="sec-head rv"><span class="sec-num">03 / SUPPORT MANUAL</span><h2>错误码手册</h2></div>
+      <p class="sec-sub rv">每一条崩溃路径都在出厂前被人读过一遍。下面五条来自真实固件输出，点击展开。</p>
+
+      <details class="rv" open>
+        <summary><span class="code">ERROR 0</span><span class="t">SYS 进程被杀</span><span class="chev">+</span></summary>
+        <div class="err-body">
+          <div class="err-row"><span class="lbl">REASON</span><div class="val">SYS has been killed.<span class="zh">系统进程被终止——它是唯一一个不该被 kill 的进程。</span></div></div>
+          <div class="err-row"><span class="lbl">SOLUTION</span><div class="val">restart.<span class="zh">重启。</span></div></div>
+          <div class="err-row ps"><span class="lbl">PS</span><div class="val">Maybe next time, don't kill the thing that runs you.<span class="zh">下次别杀那个正在运行你的东西。</span></div></div>
+        </div>
+      </details>
+
+      <details class="rv">
+        <summary><span class="code">ERROR 1</span><span class="t">磁盘被格式化</span><span class="chev">+</span></summary>
+        <div class="err-body">
+          <div class="err-row"><span class="lbl">REASON</span><div class="val">Disk format requested.<span class="zh">收到格式化第 0 块盘的请求。</span></div></div>
+          <div class="err-row"><span class="lbl">SOLUTION</span><div class="val">restart.<span class="zh">重启。</span></div></div>
+          <div class="err-row ps"><span class="lbl">PS</span><div class="val">Restart. It fixes everything, even you.<span class="zh">重启能修好一切，包括你。</span></div></div>
+        </div>
+      </details>
+
+      <details class="rv">
+        <summary><span class="code">ERROR 2</span><span class="t">磁盘写满</span><span class="chev">+</span></summary>
+        <div class="err-body">
+          <div class="err-row"><span class="lbl">REASON</span><div class="val">Disk is full.<span class="zh">可用块不足以容纳这次写入。</span></div></div>
+          <div class="err-row"><span class="lbl">SOLUTION</span><div class="val">Restart or use a larger disk.<span class="zh">重启，或换一块更大的盘（input disk 也行）。</span></div></div>
+          <div class="err-row ps"><span class="lbl">PS</span><div class="val">(Seriously though, no ads. We just mentioned the disk.)<span class="zh">（说真的，这里没有广告，我们只是提到了磁盘。）</span></div></div>
+        </div>
+      </details>
+
+      <details class="rv">
+        <summary><span class="code">ERROR 3</span><span class="t">内核被接管</span><span class="chev">+</span></summary>
+        <div class="err-body">
+          <div class="err-row"><span class="lbl">REASON</span><div class="val">The virus has taken over the kernel.<span class="zh">病毒进程接管了内核。这是唯一不可恢复的故障。</span></div></div>
+          <div class="err-row"><span class="lbl">SOLUTION</span><div class="val">no<span class="zh">没有解法。系统就此终止。</span></div></div>
+          <div class="err-row ps"><span class="lbl">PS</span><div class="val">Fortunately, viruses do not infect the BIOS.<span class="zh">幸运的是，病毒不感染 BIOS。</span></div></div>
+        </div>
+      </details>
+
+      <details class="rv">
+        <summary><span class="code">ERROR 4</span><span class="t">系统文件被改动</span><span class="chev">+</span></summary>
+        <div class="err-body">
+          <div class="err-row"><span class="lbl">REASON</span><div class="val">The SYS file has been altered, moved, or deleted.<span class="zh">SYS 文件被写入、移动或删除。</span></div></div>
+          <div class="err-row"><span class="lbl">SOLUTION</span><div class="val">The system cannot recover by itself.<span class="zh">系统无法自行恢复。</span></div></div>
+          <div class="err-row"><span class="lbl">SOLUTION</span><div class="val">Contact the F.D.Silicon support team.<span class="zh">联系 F.D.Silicon 支持团队——这就是这个页面的用途。</span></div></div>
+          <div class="err-row ps"><span class="lbl">PS</span><div class="val">Do not touch system files. They are not toys.<span class="zh">别碰系统文件。它们不是玩具。</span></div></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 信条 -->
+    <section id="about">
+      <div class="sec-head rv"><span class="sec-num">04 / PRINCIPLES</span><h2>三条信条</h2></div>
+      <p class="sec-sub rv">我们是一家小公司。小公司只能靠取舍活着，所以把取舍写在这里。</p>
+      <div class="prin">
+        <div class="pr rv"><div class="no">01</div><h3>垂直整合</h3><p>CPU、盘、固件是同一批人写的。所以故障能在三层之间被定位，而不是在三家厂商之间被踢皮球。</p></div>
+        <div class="pr rv"><div class="no">02</div><h3>信任根在硅里</h3><p>BIOS 烧在掩膜 ROM 上，写不进去。系统可以被重装、被攻破、被格式化，但开机第一屏永远是我们签过字的那一屏。</p></div>
+        <div class="pr rv"><div class="no">03</div><h3>错误必须可读</h3><p>每一条崩溃都有 reason、solution、ps。如果用户看不懂发生了什么，那就是我们的 bug，不是用户的。</p></div>
+      </div>
+
+      <div class="sec-head rv" style="margin-top:76px"><span class="sec-num">05 / HISTORY</span><h2>公司简史</h2></div>
+      <ul class="tl rv">
+        <li><span class="y">2019</span><span class="ev"><b>在车库里焊第一块板子</b>F.D. 这两个字母，取自创始人报废的第一块硬盘。</span></li>
+        <li><span class="y">2021</span><span class="ev"><b>moto&lt;R&gt; 首颗流片</b>第一次上电，自检停在第 4 秒——因为没插盘。</span></li>
+        <li><span class="y">2023</span><span class="ev"><b>theone&lt;R&gt; 存储控制器发布</b>确定“变更即落盘”策略，从此没有掉电丢数据的工单。</span></li>
+        <li><span class="y">2025</span><span class="ev"><b>miniBIOS 进入 dev 线</b>首版掩膜 ROM 下线，固件从此不可写，也不可被感染。</span></li>
+        <li><span class="y">2026</span><span class="ev"><b>miniOS dev0.6 随平台发布</b>参考系统开源，错误码手册对外公开——包括那句“solution: no”。</span></li>
+      </ul>
+    </section>
+
+    <!-- 联系 -->
+    <section id="support" style="padding-top:20px">
+      <div class="contact rv">
+        <div>
+          <h2>需要人？</h2>
+          <p>我们的支持团队看的是同一个错误码手册。所以你写清楚 Error 几，我们就知道该修哪里。</p>
+        </div>
+        <div style="text-align:right">
+          <a class="mail" href="mailto:support@fdsilicon.co">support@fdsilicon.co</a>
+          <div class="mono" style="font-size:12px;color:var(--dim);margin-top:10px">Mon–Fri 09:00–18:00 (UTC+8)</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="l">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="7" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 14h4M3 20h4M3 26h4M33 14h4M33 20h4M33 26h4M14 3v4M20 3v4M26 3v4M14 33v4M20 33v4M26 33v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span class="mono">© 2026 F.D.Silicon co. All right reserved.</span>
+      </div>
+      <div class="mono">FDisk theone&lt;R&gt; 1A · moto&lt;R&gt; 1A · miniBIOS dev0.6</div>
+    </div>
+    <p class="note">F.D.Silicon 是《miniOS》项目中的虚构公司，本页面为同人演示站点，产品与参数均为虚构。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var term = document.getElementById('term');
+  var replay = document.getElementById('replay');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var lines = [
+    {t:'miniBIOS (dev0.6) launched.', c:''},
+    {t:'finding CPU...', c:'dim'},
+    {t:'CPU Found! CPU name: moto<R> 1A', c:''},
+    {t:'F.D.Silicon co. All right reserved.', c:'dim'},
+    {t:'Disk Found! Disk name: FDisk theone<R> 1A', c:''},
+    {t:'reading memory for OS...', c:'dim'},
+    {t:'OS found! name: miniOS.', c:'ok'},
+    {t:'launching....', c:''},
+    {t:'MiniOS> ready.', c:'warn'}
+  ];
+
+  var timer = null;
+  function render(upto){
+    var html = '';
+    for (var i=0;i<upto;i++){
+      var l = lines[i];
+      var cls = l.c ? ' ' + l.c : '';
+      html += '<div class="term-line'+cls+'">' + esc(l.t) + '</div>';
+    }
+    if (upto >= lines.length){
+      html += '<div class="term-line"><span class="warn">MiniOS&gt;</span> <span class="caret"></span></div>';
+    }
+    term.innerHTML = html;
+  }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function play(){
+    if (timer) { clearInterval(timer); timer = null; }
+    var i = 0;
+    if (reduce){ render(lines.length); return; }
+    render(0);
+    timer = setInterval(function(){
+      i++;
+      render(i);
+      if (i >= lines.length){ clearInterval(timer); timer = null; }
+    }, 320);
+  }
+
+  replay.addEventListener('click', play);
+  play();
+
+  // 滚动淡入
+  if (!reduce && 'IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

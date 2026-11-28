@@ -1,0 +1,11 @@
+# 源码是 GBK 编码（Windows 中文环境，Dev-C++ / MinGW 直接可编）。
+# 下面这行让 git 在仓库里存 UTF-8、在工作区保持 GBK：
+#   - GitHub 网页上中文注释正常显示
+#   - 本地文件一个字节都不改，编译环境不用动
+# 需要 git >= 2.18（Git for Windows 自带 iconv，支持）
+*.cpp   working-tree-encoding=GBK
+*.h     working-tree-encoding=GBK
+
+*.md    text eol=lf
+*.html  text eol=lf
+*.yml   text eol=lf

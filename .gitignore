@@ -1,0 +1,22 @@
+# 构建产物
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+*.layout
+
+# 备份文件
+*.bak
+*.bak2
+*.bak.*
+
+# 运行时生成的磁盘镜像（每次运行都会重写）
+miniOS.txt
+
+# 编译中间目录
+build/
